@@ -1,0 +1,369 @@
+{
+  "settings": {
+    "defaultFadeDuration": 0,
+    "pollInterval": 2000,
+    "chase": {
+      "defaultSpeed": 1000,
+      "defaultFade": 500
+    }
+  },
+  "devices": [
+    {
+      "id": "basement-spot1",
+      "name": "Pepper's Ghost Spot 1",
+      "group": "PEPPERSGHOST",
+      "type": "dimmer",
+      "ip": "192.160.170.179",
+      "channel": 0,
+      "fadeDuration": 0
+    },
+    {
+      "id": "basement-spot2",
+      "name": "Pepper's Ghost Spot 2",
+      "group": "PEPPERSGHOST",
+      "type": "dimmer",
+      "ip": "192.160.170.179",
+      "channel": 1,
+      "fadeDuration": 0
+    },
+    {
+      "id": "basement-spot3",
+      "name": "Pepper's Ghost Spot 3",
+      "group": "PEPPERSGHOST",
+      "type": "dimmer",
+      "ip": "192.160.170.129",
+      "channel": 0,
+      "fadeDuration": 0
+    },
+    {
+      "id": "basement-spot4",
+      "name": "Pepper's Ghost Spot 4",
+      "group": "PEPPERSGHOST",
+      "type": "dimmer",
+      "ip": "192.160.170.129",
+      "channel": 1,
+      "fadeDuration": 0
+    },
+    {
+      "id": "summary-1",
+      "name": "SUMMARY-1",
+      "group": "SUMMARY",
+      "type": "rgbww",
+      "ip": "192.160.170.217",
+      "channels": {
+        "r": 0,
+        "g": 1,
+        "b": 2
+      },
+      "fadeDuration": 2000,
+      "maxBrightness": 15
+    },
+    {
+      "id": "summary-2",
+      "name": "SUMMARY-2",
+      "group": "SUMMARY",
+      "type": "rgbww",
+      "ip": "192.160.170.203",
+      "channels": {
+        "r": 0,
+        "g": 1,
+        "b": 2
+      },
+      "fadeDuration": 2000,
+      "maxBrightness": 15
+    },
+    {
+      "id": "summary-3",
+      "name": "SUMMARY-3",
+      "group": "SUMMARY",
+      "type": "rgbww",
+      "ip": "192.160.170.220",
+      "channels": {
+        "r": 0,
+        "g": 1,
+        "b": 2
+      },
+      "fadeDuration": 2000,
+      "maxBrightness": 15
+    },
+    {
+      "id": "summary-4",
+      "name": "SUMMARY-4",
+      "group": "SUMMARY",
+      "type": "rgbww",
+      "ip": "192.160.170.219",
+      "channels": {
+        "r": 0,
+        "g": 1,
+        "b": 2
+      },
+      "fadeDuration": 2000,
+      "maxBrightness": 15
+    },
+    {
+      "id": "summary-5",
+      "name": "SUMMARY-5",
+      "group": "SUMMARY",
+      "type": "rgbww",
+      "ip": "192.160.170.172",
+      "channels": {
+        "r": 0,
+        "g": 1,
+        "b": 2
+      },
+      "fadeDuration": 2000,
+      "maxBrightness": 15
+    },
+    {
+      "id": "tttdia",
+      "name": "TTTDIA",
+      "group": "TTTDIA",
+      "type": "warmwhite",
+      "ip": "192.168.1.30",
+      "channels": {
+        "w": 0
+      },
+      "fadeDuration": 2000
+    },
+    {
+      "id": "raincurtain",
+      "name": "RAINCURTAIN",
+      "group": "RAINCURTAIN",
+      "type": "warmwhite",
+      "ip": "192.168.1.31",
+      "channels": {
+        "w": 0
+      },
+      "fadeDuration": 2000
+    }
+  ],
+  "scenes": {
+    "red": {
+      "r": 100,
+      "g": 0,
+      "b": 0
+    },
+    "blue": {
+      "r": 0,
+      "g": 0,
+      "b": 100
+    },
+    "purple": {
+      "r": 100,
+      "g": 0,
+      "b": 100
+    },
+    "green": {
+      "r": 0,
+      "g": 100,
+      "b": 0
+    },
+    "white": {
+      "r": 100,
+      "g": 100,
+      "b": 100
+    },
+    "off": {
+      "r": 0,
+      "g": 0,
+      "b": 0
+    }
+  },
+  "udpCommands": {
+    "basement-spot1-on": {
+      "deviceId": "basement-spot1",
+      "action": "on"
+    },
+    "basement-spot1-off": {
+      "deviceId": "basement-spot1",
+      "action": "off"
+    },
+    "basement-spot2-on": {
+      "deviceId": "basement-spot2",
+      "action": "on"
+    },
+    "basement-spot2-off": {
+      "deviceId": "basement-spot2",
+      "action": "off"
+    },
+    "basement-spot3-on": {
+      "deviceId": "basement-spot3",
+      "action": "on"
+    },
+    "basement-spot3-off": {
+      "deviceId": "basement-spot3",
+      "action": "off"
+    },
+    "basement-spot4-on": {
+      "deviceId": "basement-spot4",
+      "action": "on"
+    },
+    "basement-spot4-off": {
+      "deviceId": "basement-spot4",
+      "action": "off"
+    },
+    "basement-all-on": {
+      "deviceId": [
+        "basement-spot1",
+        "basement-spot2",
+        "basement-spot3",
+        "basement-spot4"
+      ],
+      "action": "on"
+    },
+    "basement-all-off": {
+      "deviceId": [
+        "basement-spot1",
+        "basement-spot2",
+        "basement-spot3",
+        "basement-spot4"
+      ],
+      "action": "off"
+    },
+    "summary1-red": {
+      "deviceId": "summary-1",
+      "action": "scene",
+      "scene": "red"
+    },
+    "summary1-blue": {
+      "deviceId": "summary-1",
+      "action": "scene",
+      "scene": "blue"
+    },
+    "summary1-purple": {
+      "deviceId": "summary-1",
+      "action": "scene",
+      "scene": "purple"
+    },
+    "summary1-off": {
+      "deviceId": "summary-1",
+      "action": "scene",
+      "scene": "off"
+    },
+    "summary2-red": {
+      "deviceId": "summary-2",
+      "action": "scene",
+      "scene": "red"
+    },
+    "summary2-blue": {
+      "deviceId": "summary-2",
+      "action": "scene",
+      "scene": "blue"
+    },
+    "summary2-purple": {
+      "deviceId": "summary-2",
+      "action": "scene",
+      "scene": "purple"
+    },
+    "summary2-off": {
+      "deviceId": "summary-2",
+      "action": "scene",
+      "scene": "off"
+    },
+    "summary3-red": {
+      "deviceId": "summary-3",
+      "action": "scene",
+      "scene": "red"
+    },
+    "summary3-blue": {
+      "deviceId": "summary-3",
+      "action": "scene",
+      "scene": "blue"
+    },
+    "summary3-purple": {
+      "deviceId": "summary-3",
+      "action": "scene",
+      "scene": "purple"
+    },
+    "summary3-off": {
+      "deviceId": "summary-3",
+      "action": "scene",
+      "scene": "off"
+    },
+    "summary4-red": {
+      "deviceId": "summary-4",
+      "action": "scene",
+      "scene": "red"
+    },
+    "summary4-blue": {
+      "deviceId": "summary-4",
+      "action": "scene",
+      "scene": "blue"
+    },
+    "summary4-purple": {
+      "deviceId": "summary-4",
+      "action": "scene",
+      "scene": "purple"
+    },
+    "summary4-off": {
+      "deviceId": "summary-4",
+      "action": "scene",
+      "scene": "off"
+    },
+    "summary5-red": {
+      "deviceId": "summary-5",
+      "action": "scene",
+      "scene": "red"
+    },
+    "summary5-blue": {
+      "deviceId": "summary-5",
+      "action": "scene",
+      "scene": "blue"
+    },
+    "summary5-purple": {
+      "deviceId": "summary-5",
+      "action": "scene",
+      "scene": "purple"
+    },
+    "summary5-off": {
+      "deviceId": "summary-5",
+      "action": "scene",
+      "scene": "off"
+    },
+    "tttdia-on": {
+      "deviceId": "tttdia",
+      "action": "on"
+    },
+    "tttdia-off": {
+      "deviceId": "tttdia",
+      "action": "off"
+    },
+    "raincurtain-on": {
+      "deviceId": "raincurtain",
+      "action": "on"
+    },
+    "raincurtain-off": {
+      "deviceId": "raincurtain",
+      "action": "off"
+    },
+    "summary-chase-red": {
+      "action": "chase",
+      "group": "SUMMARY",
+      "scene": "red"
+    },
+    "summary-chase-blue": {
+      "action": "chase",
+      "group": "SUMMARY",
+      "scene": "blue"
+    },
+    "summary-chase-purple": {
+      "action": "chase",
+      "group": "SUMMARY",
+      "scene": "purple"
+    },
+    "summary-chase-green": {
+      "action": "chase",
+      "group": "SUMMARY",
+      "scene": "green"
+    },
+    "summary-chase-white": {
+      "action": "chase",
+      "group": "SUMMARY",
+      "scene": "white"
+    },
+    "summary-chase-off": {
+      "action": "chase-stop",
+      "group": "SUMMARY"
+    }
+  }
+}

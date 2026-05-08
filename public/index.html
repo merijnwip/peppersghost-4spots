@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EuroCucina — Quooker Lighting Hub</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --card-border: #2a2d3a;
+      --text: #e0e0e0;
+      --text-dim: #666;
+      --accent: #4a9eff;
+      --green: #4caf50;
+      --red: #e74c3c;
+      --orange: #ff9800;
+      --purple: #9c27b0;
+      --blue: #2196f3;
+      --radius: 12px;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    /* --- Layout --- */
+    .header {
+      background: var(--card);
+      border-bottom: 1px solid var(--card-border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header h1 { font-size: 1.1rem; font-weight: 600; }
+    .header .subtitle { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; }
+    .header-right { display: flex; gap: 12px; align-items: center; }
+    .conn-info { font-size: 0.7rem; color: var(--text-dim); text-align: right; line-height: 1.4; }
+
+    .tabs {
+      display: flex;
+      background: var(--card);
+      border-bottom: 1px solid var(--card-border);
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .main { padding: 20px; max-width: 1400px; margin: 0 auto; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* --- Zone groups --- */
+    .zone {
+      margin-bottom: 24px;
+    }
+    .zone-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .zone-header h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .zone-header .badge {
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--card-border);
+      color: var(--text-dim);
+    }
+    .zone-devices {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    /* --- Device cards --- */
+    .device-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      position: relative;
+      transition: border-color 0.3s;
+    }
+    .device-card.offline { opacity: 0.5; }
+    .device-card .device-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .device-name { font-size: 0.9rem; font-weight: 600; }
+    .device-ip { font-size: 0.7rem; color: var(--text-dim); margin-top: 2px; }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--red);
+      flex-shrink: 0;
+    }
+    .status-dot.online { background: var(--green); }
+    .status-dot.loading { background: var(--text-dim); animation: pulse 1s ease-in-out infinite; }
+    .status-dot.transitioning { animation: pulse 1s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .device-loading {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      padding: 12px 0;
+      text-align: center;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    /* --- Dimmer controls --- */
+    .dimmer-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .dimmer-toggle {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dimmer-toggle:hover { border-color: var(--accent); color: var(--text); }
+    .dimmer-toggle.on {
+      background: rgba(76, 175, 80, 0.15);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .brightness-bar {
+      height: 4px;
+      background: var(--card-border);
+      border-radius: 2px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    .brightness-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.5s;
+      border-radius: 2px;
+    }
+
+    /* --- RGB scene controls --- */
+    .scene-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .scene-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: capitalize;
+    }
+    .scene-btn:hover { border-color: var(--accent); color: var(--text); }
+    .scene-btn.active { color: #fff; }
+    .scene-btn[data-scene="red"].active { background: rgba(244,67,54,0.3); border-color: #f44336; color: #f44336; }
+    .scene-btn[data-scene="blue"].active { background: rgba(33,150,243,0.3); border-color: #2196f3; color: #2196f3; }
+    .scene-btn[data-scene="purple"].active { background: rgba(156,39,176,0.3); border-color: #9c27b0; color: #9c27b0; }
+    .scene-btn[data-scene="green"].active { background: rgba(76,175,80,0.3); border-color: #4caf50; color: #4caf50; }
+    .scene-btn[data-scene="white"].active { background: rgba(255,255,255,0.2); border-color: #fff; color: #fff; }
+    .scene-btn[data-scene="off"].active { background: rgba(100,100,100,0.2); border-color: #888; color: #888; }
+
+    .channel-bars {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .channel-bar {
+      flex: 1;
+      text-align: center;
+    }
+    .channel-bar .label { font-size: 0.6rem; color: var(--text-dim); margin-bottom: 3px; }
+    .channel-bar .bar {
+      height: 4px;
+      background: var(--card-border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .channel-bar .bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.5s;
+    }
+    .channel-bar.r .bar-fill { background: #f44336; }
+    .channel-bar.g .bar-fill { background: #4caf50; }
+    .channel-bar.b .bar-fill { background: #2196f3; }
+    .channel-bar.w .bar-fill { background: #ffcc02; }
+
+    /* --- Warm white controls --- */
+    .warmwhite-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* --- Chase controls --- */
+    .chase-controls {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    .chase-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .chase-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .chase-indicator {
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      transition: all 0.3s;
+    }
+    .chase-indicator.active {
+      background: rgba(76, 175, 80, 0.2);
+      color: var(--green);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    .chase-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .chase-select {
+      padding: 6px 10px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.8rem;
+      outline: none;
+      text-transform: capitalize;
+      min-width: 90px;
+    }
+    .chase-select:focus { border-color: var(--accent); }
+    .chase-slider-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chase-slider-group label {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      min-width: 36px;
+    }
+    .chase-slider-group .slider { width: 100px; }
+    .chase-val {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      min-width: 42px;
+      text-align: right;
+    }
+    .chase-btn {
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      min-width: 60px;
+    }
+    .chase-btn.chase-active {
+      background: rgba(76, 175, 80, 0.15);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* --- UDP Log --- */
+    .log-container {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .log-header {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .log-header h3 { font-size: 0.85rem; font-weight: 600; }
+    .log-count { font-size: 0.7rem; color: var(--text-dim); }
+    .log-entries {
+      max-height: 400px;
+      overflow-y: auto;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.75rem;
+      line-height: 1.6;
+    }
+    .log-entry {
+      padding: 4px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      display: flex;
+      gap: 12px;
+    }
+    .log-entry:hover { background: rgba(255,255,255,0.02); }
+    .log-entry .log-time { color: var(--text-dim); white-space: nowrap; }
+    .log-entry .log-cmd { color: var(--accent); min-width: 160px; }
+    .log-entry .log-action { color: var(--text); flex: 1; }
+    .log-entry .log-result { white-space: nowrap; }
+    .log-entry .log-result.ok { color: var(--green); }
+    .log-entry .log-result.fail { color: var(--red); }
+    .log-entry .log-result.unknown { color: var(--orange); }
+    .log-empty { padding: 40px; text-align: center; color: var(--text-dim); }
+
+    /* --- UDP Test --- */
+    .udp-test {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .udp-test input {
+      flex: 1;
+      padding: 8px 12px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.8rem;
+      outline: none;
+    }
+    .udp-test input:focus { border-color: var(--accent); }
+    .udp-test input::placeholder { color: #444; }
+
+    /* --- Settings --- */
+    .settings-section {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .settings-section h3 {
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .settings-body { padding: 16px; }
+    .settings-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .settings-row label {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      min-width: 120px;
+    }
+    .settings-row input, .settings-row select {
+      flex: 1;
+      padding: 6px 10px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.8rem;
+      outline: none;
+    }
+    .settings-row input:focus, .settings-row select:focus { border-color: var(--accent); }
+
+    .device-edit-card {
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .device-edit-card .device-edit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .device-edit-card .device-edit-header strong { font-size: 0.85rem; }
+
+    .config-json {
+      width: 100%;
+      min-height: 300px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    .config-json:focus { border-color: var(--accent); }
+
+    /* --- Buttons --- */
+    .btn {
+      padding: 8px 16px;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #3a8eef; }
+    .btn-danger { border-color: var(--red); color: var(--red); }
+    .btn-danger:hover { background: rgba(231,76,60,0.15); }
+    .btn-sm { padding: 4px 10px; font-size: 0.7rem; }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+
+    /* --- Toast --- */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+    }
+    .toast {
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      animation: toastIn 0.3s;
+      max-width: 400px;
+      white-space: pre-line;
+      line-height: 1.4;
+    }
+    .toast.success { background: rgba(76,175,80,0.9); color: #fff; }
+    .toast.error { background: rgba(231,76,60,0.9); color: #fff; }
+    .toast.info { background: rgba(74,158,255,0.9); color: #fff; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* --- Discovery --- */
+    .discover-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .discover-header .discover-status {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+    .discover-table {
+      width: 100%;
+      font-size: 0.75rem;
+      border-collapse: collapse;
+    }
+    .discover-table th {
+      text-align: left;
+      padding: 6px 10px;
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--card-border);
+      font-weight: 500;
+    }
+    .discover-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .discover-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .discover-ip { color: var(--accent); font-family: 'SF Mono', 'Fira Code', monospace; }
+    .discover-mac { font-family: 'SF Mono', 'Fira Code', monospace; color: var(--text-dim); font-size: 0.7rem; }
+    .discover-fw { color: var(--text-dim); font-size: 0.7rem; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .discover-assign-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .discover-select {
+      padding: 4px 8px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.75rem;
+      outline: none;
+      min-width: 140px;
+    }
+    .discover-select:focus { border-color: var(--accent); }
+    .badge-green { background: rgba(76,175,80,0.2); color: var(--green); }
+    .badge-dim { background: var(--card-border); color: var(--text-dim); }
+
+    /* --- Save status indicator --- */
+    .save-status {
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      transition: all 0.3s;
+      white-space: pre-line;
+    }
+    .save-status:empty { display: none; }
+    .save-status.pending { color: var(--orange); background: rgba(255,152,0,0.1); border: 1px solid rgba(255,152,0,0.25); }
+    .save-status.saving { color: var(--accent); background: rgba(74,158,255,0.1); border: 1px solid rgba(74,158,255,0.25); animation: pulse 1s ease-in-out infinite; }
+    .save-status.saved { color: var(--green); background: rgba(76,175,80,0.1); border: 1px solid rgba(76,175,80,0.25); }
+    .save-status.verified { color: var(--green); background: rgba(76,175,80,0.15); border: 1px solid rgba(76,175,80,0.35); }
+    .save-status.error { color: var(--red); background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.25); }
+
+    /* --- Settings grid --- */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* --- Device groups --- */
+    .device-group { margin-bottom: 16px; }
+    .device-group-header {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      padding: 8px 0 6px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 8px;
+    }
+    .device-group-header .badge { margin-left: 6px; }
+    .device-group-list { display: flex; flex-direction: column; gap: 8px; }
+    .device-edit-actions { display: flex; gap: 6px; align-items: center; }
+    .badge-type {
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(74,158,255,0.15);
+      color: var(--accent);
+    }
+
+    /* --- Scene editor --- */
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .scene-edit-card {
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .scene-edit-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .scene-edit-header strong { flex: 1; font-size: 0.85rem; }
+    .scene-preview {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.15);
+      flex-shrink: 0;
+    }
+    .scene-sliders { display: flex; flex-direction: column; gap: 6px; }
+    .scene-slider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .scene-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      width: 14px;
+      text-align: center;
+    }
+    .scene-label.r { color: #f44336; }
+    .scene-label.g { color: #4caf50; }
+    .scene-label.b { color: #2196f3; }
+    .scene-val { font-size: 0.7rem; color: var(--text-dim); min-width: 24px; text-align: right; }
+    .slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--card-border);
+      outline: none;
+    }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--text);
+      cursor: pointer;
+    }
+    .slider-r::-webkit-slider-thumb { background: #f44336; }
+    .slider-g::-webkit-slider-thumb { background: #4caf50; }
+    .slider-b::-webkit-slider-thumb { background: #2196f3; }
+
+    /* --- UDP editor --- */
+    .udp-count {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+    .udp-list { display: flex; flex-direction: column; gap: 6px; }
+    .udp-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+    }
+    .udp-cmd-input {
+      padding: 4px 8px;
+      background: transparent;
+      border: 1px solid var(--card-border);
+      border-radius: 4px;
+      color: var(--accent);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.75rem;
+      width: 200px;
+      outline: none;
+    }
+    .udp-cmd-input:focus { border-color: var(--accent); }
+    .udp-arrow { color: var(--text-dim); font-size: 0.8rem; }
+    .udp-target { font-size: 0.75rem; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* --- Responsive --- */
+    @media (max-width: 600px) {
+      .main { padding: 8px; }
+      .zone-devices { grid-template-columns: 1fr; }
+      .header { padding: 10px 12px; }
+      .header h1 { font-size: 0.95rem; }
+      .header .subtitle { font-size: 0.65rem; }
+      .conn-info { font-size: 0.6rem; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .scene-grid { grid-template-columns: 1fr; }
+      .udp-cmd-input { width: 100px; }
+      .tab { padding: 8px 12px; font-size: 0.8rem; }
+      .device-card { padding: 12px; }
+      .device-name { font-size: 0.8rem; }
+      .device-ip { font-size: 0.65rem; }
+      .dimmer-toggle { padding: 8px; font-size: 0.8rem; }
+      .scene-btn { padding: 6px 10px; font-size: 0.75rem; }
+      .log-entry { padding: 4px 8px; gap: 6px; font-size: 0.65rem; flex-wrap: wrap; }
+      .log-entry .log-cmd { min-width: auto; }
+      .log-entry .log-action { min-width: 100%; order: 4; color: var(--text-dim); }
+      .udp-test { flex-direction: column; }
+      .udp-test input { font-size: 0.75rem; }
+      .chase-row { flex-direction: column; align-items: stretch; }
+      .chase-slider-group .slider { width: 100%; flex: 1; }
+      .udp-edit-row { flex-wrap: wrap; }
+      .udp-cmd-input { width: 100%; }
+      .udp-target { width: 100%; }
+      .settings-section h3 { font-size: 0.8rem; padding: 10px 12px; }
+      .settings-body { padding: 10px; }
+      .settings-row label { min-width: 80px; font-size: 0.75rem; }
+      .settings-row input, .settings-row select { font-size: 0.75rem; }
+      .device-edit-card { padding: 8px; }
+      .toast { font-size: 0.7rem; max-width: 280px; padding: 8px 12px; }
+      .btn { padding: 6px 12px; font-size: 0.75rem; }
+      .btn-sm { padding: 3px 8px; font-size: 0.65rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Quooker Lighting Hub</h1>
+      <div class="subtitle">EuroCucina — Milan</div>
+    </div>
+    <div class="header-right">
+      <div class="conn-info" id="connInfo">Loading...</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="dashboard">Dashboard</div>
+    <div class="tab" data-tab="monitor">UDP Monitor</div>
+    <div class="tab" data-tab="settings">Settings</div>
+  </div>
+
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div id="deviceZones"></div>
+    </div>
+
+    <!-- UDP MONITOR -->
+    <div class="panel" id="panel-monitor">
+      <div class="udp-test">
+        <input type="text" id="udpTestInput" placeholder="Type a UDP command to test (e.g. basement-spot1-on)" />
+        <button class="btn btn-primary" onclick="sendTestUdp()">Send</button>
+      </div>
+      <div class="log-container">
+        <div class="log-header">
+          <h3>UDP Command Log</h3>
+          <span class="log-count" id="logCount">0 total</span>
+        </div>
+        <div class="log-entries" id="logEntries">
+          <div class="log-empty">No UDP commands received yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="panel" id="panel-settings">
+      <div id="saveStatus" class="save-status"></div>
+
+      <div class="settings-section">
+        <h3>Global Settings</h3>
+        <div class="settings-body" id="globalSettings"></div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Network Discovery</h3>
+        <div class="settings-body">
+          <div class="discover-header">
+            <button class="btn btn-primary" id="discoverBtn" onclick="startDiscovery()">Scan Network</button>
+            <span class="discover-status" id="discoverStatus">Click "Scan Network" to find Shelly devices</span>
+          </div>
+          <div id="discoverResults">
+            <div class="log-empty">No scan results yet</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Device Configuration</h3>
+        <div class="settings-body" id="deviceSettings"></div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Scenes (for SUMMARY RGBWW devices)</h3>
+        <div class="settings-body" id="sceneSettings"></div>
+      </div>
+
+      <div class="settings-section">
+        <h3>UDP Command Mappings</h3>
+        <div class="settings-body" id="udpSettings"></div>
+      </div>
+
+      <div class="settings-section">
+        <h3>Raw Config (JSON)</h3>
+        <div class="settings-body">
+          <textarea class="config-json" id="configJson"></textarea>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveRawConfig()">Save Config</button>
+            <button class="btn" onclick="loadConfigToEditor()">Reload</button>
+            <button class="btn btn-danger" onclick="resetConfig()">Reset to Defaults</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <!-- JS modules (order matters: utilities first, then features, then init) -->
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/monitor.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/discovery.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
